@@ -9,7 +9,7 @@ app.use(cors());
 app.use(express.json());
 
 
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const uri = process.env.MONGO_DB_URI;
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
@@ -29,12 +29,21 @@ async function run() {
     const db = client.db("crud-p-3-server");
     const userCollection = db.collection("user");
     
-    app.get("/users", async (req, res) => {
-
+    app.get("/user", async (req, res) => {
       const cursor = userCollection.find();
       const result = await cursor.toArray();
-
       res.send(result);
+    })
+
+    app.get("/user/:id", async(req, res) => {
+      const {id} = req.params;
+      console.log(id);
+      const query = {
+        _id: new ObjectId(id)
+      }
+      const user = await userCollection.findOne(query);
+      
+      res.send(user);
     })
 
     // Send a ping to confirm a successful connection
